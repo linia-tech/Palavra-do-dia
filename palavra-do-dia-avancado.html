@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palavra do Dia - Nível Avançado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #141E30 0%, #243B55 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            color: #243B55;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            font-style: italic;
+        }
+
+        .date {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 0.85em;
+        }
+
+        .difficulty-badge {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .word-card {
+            background: linear-gradient(135deg, #141E30 0%, #243B55 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .word {
+            font-size: 2.8em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .pronunciation {
+            text-align: center;
+            font-style: italic;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .class {
+            text-align: center;
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .definition {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 1.7;
+            font-size: 1.05em;
+        }
+
+        .examples {
+            margin-top: 20px;
+        }
+
+        .examples h3 {
+            color: #243B55;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .example {
+            background: #f5f5f5;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid #243B55;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .synonyms, .etymology {
+            margin-top: 20px;
+            padding: 18px;
+            background: #fafafa;
+            border-radius: 10px;
+        }
+
+        .synonyms h3, .etymology h3 {
+            color: #243B55;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .synonym-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .synonym-tag {
+            background: #243B55;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: #243B55;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #141E30;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 0.8em;
+        }
+
+        .etymology p {
+            line-height: 1.6;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Palavra do Dia</h1>
+        <div class="subtitle">Vocabulário Avançado</div>
+        <div class="date" id="currentDate"></div>
+
+        <div class="difficulty-badge">
+            <span class="badge">🔥 NÍVEL AVANÇADO</span>
+        </div>
+
+        <div class="word-card">
+            <div class="word" id="word"></div>
+            <div class="pronunciation" id="pronunciation"></div>
+            <div class="class" id="wordClass"></div>
+            <div class="definition" id="definition"></div>
+        </div>
+
+        <div class="examples" id="examples"></div>
+
+        <div class="synonyms" id="synonyms"></div>
+
+        <div class="etymology" id="etymology"></div>
+
+        <button onclick="forceNewWord()">🎲 Sortear Nova Palavra</button>
+
+        <div class="footer">
+            A mesma palavra aparece para todos no mesmo dia!
+        </div>
+    </div>
+
+    <script>
+        // Base de dados com palavras avançadas e sofisticadas do português
+        const palavras = [
+            {
+                palavra: "Solipsismo",
+                pronuncia: "so-lip-sis-mo",
+                classe: "substantivo masculino",
+                definicao: "Doutrina filosófica segundo a qual só existe ou só é cognoscível o eu individual; tendência a considerar apenas o próprio eu como realidade certa.",
+                exemplos: [
+                    "O solipsismo radical questiona se existe algo além da própria consciência.",
+                    "Seu comportamento beirava o solipsismo, ignorando completamente as perspectivas alheias."
+                ],
+                sinonimos: ["egocentrismo radical", "subjetivismo extremo"],
+                etimologia: "Do latim solus, 'só' + ipse, 'mesmo, próprio'."
+            },
+            {
+                palavra: "Hermenêutica",
+                pronuncia: "her-me-nêu-ti-ca",
+                classe: "substantivo feminino",
+                definicao: "Arte ou técnica de interpretar e explicar textos; ciência da interpretação, especialmente de textos religiosos ou filosóficos.",
+                exemplos: [
+                    "A hermenêutica bíblica busca compreender o significado profundo das escrituras.",
+                    "Sua análise utilizou métodos hermenêuticos sofisticados para interpretar o romance."
+                ],
+                sinonimos: ["exegese", "interpretação", "análise textual"],
+                etimologia: "Do grego hermēneutikḗ, 'arte de interpretar', de Hermes, mensageiro dos deuses."
+            },
+            {
+                palavra: "Lacônico",
+                pronuncia: "la-cô-ni-co",
+                classe: "adjetivo",
+                definicao: "Que usa poucas palavras; conciso, breve, sucinto ao extremo na expressão oral ou escrita.",
+                exemplos: [
+                    "Sua resposta lacônica surpreendeu pela brevidade: apenas 'não'.",
+                    "O telegrama era lacônico mas transmitia toda a gravidade da situação."
+                ],
+                sinonimos: ["conciso", "breve", "sucinto", "parco", "telegráfico"],
+                etimologia: "Do latim Laconicus, relativo à Lacônia (Esparta), cujos habitantes eram conhecidos pela brevidade no falar."
+            },
+            {
+                palavra: "Misantropo",
+                pronuncia: "mi-san-tro-po",
+                classe: "substantivo/adjetivo masculino",
+                definicao: "Pessoa que tem aversão à sociedade humana e evita o convívio com outras pessoas; que demonstra ódio ou desprezo pelo gênero humano.",
+                exemplos: [
+                    "O velho se tornara um misantropo, recusando qualquer visita em sua propriedade.",
+                    "Seu comportamento misantropo o isolou progressivamente da comunidade."
+                ],
+                sinonimos: ["antissocial", "insociável", "ermitão", "solitário"],
+                etimologia: "Do grego mīsánthrōpos, de mīsein, 'odiar' + ánthrōpos, 'homem, ser humano'."
+            },
+            {
+                palavra: "Atavismo",
+                pronuncia: "a-ta-vis-mo",
+                classe: "substantivo masculino",
+                definicao: "Reaparecimento de características de ancestrais remotos; herança de traços ou tendências de gerações anteriores que haviam desaparecido.",
+                exemplos: [
+                    "O atavismo explicava certos comportamentos arcaicos observados na tribo.",
+                    "Aquela superstição parecia um atavismo de crenças medievais."
+                ],
+                sinonimos: ["reversão ancestral", "herança atávica", "retrocesso hereditário"],
+                etimologia: "Do latim atavus, 'antepassado, ancestral'."
+            },
+            {
+                palavra: "Panegírico",
+                pronuncia: "pa-ne-gí-ri-co",
+                classe: "substantivo masculino",
+                definicao: "Discurso laudatório em louvor de algo ou alguém; elogio público exagerado ou excessivo.",
+                exemplos: [
+                    "O funeral foi marcado por panegíricos emotivos de familiares e amigos.",
+                    "Aquele texto era mais um panegírico bajulador do que uma análise crítica."
+                ],
+                sinonimos: ["elogio", "encômio", "louvor", "apologia", "enaltecimento"],
+                etimologia: "Do grego panēgyrikos, 'relativo a assembleia pública', de pan, 'todo' + agyris, 'assembleia'."
+            },
+            {
+                palavra: "Inefável",
+                pronuncia: "i-ne-fá-vel",
+                classe: "adjetivo",
+                definicao: "Que não se pode exprimir por palavras; indizível, indescritível; que está além da capacidade de expressão verbal.",
+                exemplos: [
+                    "A beleza daquela paisagem era inefável, transcendendo qualquer descrição.",
+                    "Experimentou uma alegria inefável ao reencontrar o filho perdido."
+                ],
+                sinonimos: ["indescritível", "inexprimível", "indizível", "inerrável"],
+                etimologia: "Do latim ineffabilis, de in-, 'não' + effabilis, 'que se pode exprimir'."
+            },
+            {
+                palavra: "Obliquidade",
+                pronuncia: "o-bli-qui-da-de",
+                classe: "substantivo feminino",
+                definicao: "Qualidade do que é oblíquo; falta de retidão ou sinceridade; caráter tortuoso ou dissimulado de um procedimento.",
+                exemplos: [
+                    "A obliquidade de suas respostas revelava intenções ocultas.",
+                    "Sua carreira política era marcada pela obliquidade moral."
+                ],
+                sinonimos: ["tortuosidade", "dissimulação", "desonestidade", "dubiedade"],
+                etimologia: "Do latim obliquitas, 'inclinação, desvio', de obliquus, 'inclinado'."
+            },
+            {
+                palavra: "Prolegômeno",
+                pronuncia: "pro-le-gô-me-no",
+                classe: "substantivo masculino",
+                definicao: "Introdução extensa a um tratado ou dissertação; prefácio preliminar que apresenta princípios gerais de uma ciência ou obra.",
+                exemplos: [
+                    "Os prolegômenos kantianos estabelecem as bases para sua filosofia crítica.",
+                    "Precisamos de um prolegômeno que situe o leitor no contexto histórico."
+                ],
+                sinonimos: ["prefácio", "preâmbulo", "introdução", "prólogo", "exórdio"],
+                etimologia: "Do grego prolegómena, plural neutro de prolegómenos, 'o que é dito antes'."
+            },
+            {
+                palavra: "Sibarita",
+                pronuncia: "si-ba-ri-ta",
+                classe: "substantivo/adjetivo",
+                definicao: "Pessoa que aprecia luxo e prazeres refinados; indivíduo voluptuoso que vive em busca de prazer e conforto.",
+                exemplos: [
+                    "Aquele restaurante era frequentado por sibaritas que apreciavam alta gastronomia.",
+                    "Sua vida sibarita contrastava com a austeridade de seus contemporâneos."
+                ],
+                sinonimos: ["hedonista", "epicurista", "voluptuoso", "sensual"],
+                etimologia: "Do latim Sybarita, habitante de Síbaris, antiga cidade grega famosa pelo luxo e refinamento."
+            },
+            {
+                palavra: "Apodítico",
+                pronuncia: "a-po-dí-ti-co",
+                classe: "adjetivo",
+                definicao: "Que tem caráter de verdade incontestável; evidente por si mesmo, que não admite demonstração nem contestação.",
+                exemplos: [
+                    "Sua conclusão tinha um caráter apodítico que silenciava qualquer objeção.",
+                    "Os axiomas matemáticos são considerados princípios apodíticos."
+                ],
+                sinonimos: ["incontestável", "irrefutável", "axiomático", "incontroverso"],
+                etimologia: "Do grego apodeiktikós, 'demonstrativo', de apodeíknymi, 'demonstrar claramente'."
+            },
+            {
+                palavra: "Anátema",
+                pronuncia: "a-ná-te-ma",
+                classe: "substantivo masculino",
+                definicao: "Maldição solene; excomunhão; pessoa ou coisa amaldiçoada ou detestada; sentença de exclusão ou reprovação veemente.",
+                exemplos: [
+                    "Foi declarado anátema pela igreja e exilado da comunidade.",
+                    "Aquela ideia se tornou anátema para os conservadores da época."
+                ],
+                sinonimos: ["maldição", "excomunhão", "execração", "repúdio"],
+                etimologia: "Do grego anáthema, 'oferenda votiva, maldição', de anatithēmi, 'dedicar, consagrar'."
+            },
+            {
+                palavra: "Obnubilação",
+                pronuncia: "ob-nu-bi-la-ção",
+                classe: "substantivo feminino",
+                definicao: "Ato ou efeito de obscurecer a mente; turvação da consciência; estado de ofuscamento mental ou perturbação psíquica.",
+                exemplos: [
+                    "A febre causou uma obnubilação temporária de sua consciência.",
+                    "Sofria de obnubilação mental que comprometia seu raciocínio."
+                ],
+                sinonimos: ["turvação", "obscurecimento", "ofuscamento", "perturbação"],
+                etimologia: "Do latim obnubilatio, de obnubilare, 'cobrir com nuvens', de ob-, 'sobre' + nubes, 'nuvem'."
+            },
+            {
+                palavra: "Sesquipedal",
+                pronuncia: "ses-qui-pe-dal",
+                classe: "adjetivo",
+                definicao: "Diz-se de palavra ou discurso que usa termos excessivamente longos e pretensiosos; pedante, empolado.",
+                exemplos: [
+                    "Seu vocabulário sesquipedal mais intimidava do que esclarecia os ouvintes.",
+                    "A linguagem sesquipedal do documento tornava-o incompreensível ao público leigo."
+                ],
+                sinonimos: ["empolado", "rebuscado", "pedante", "grandiloquente", "pomposo"],
+                etimologia: "Do latim sesquipedalis, 'de um pé e meio', de sesqui-, 'um e meio' + pedalis, 'relativo ao pé'."
+            },
+            {
+                palavra: "Casuísmo",
+                pronuncia: "ca-su-ís-mo",
+                classe: "substantivo masculino",
+                definicao: "Método de resolver questões de consciência por meio de casos particulares; tendência a usar argumentos enganosos para justificar condutas questionáveis.",
+                exemplos: [
+                    "Recorreu ao casuísmo para justificar sua decisão eticamente duvidosa.",
+                    "A análise casuística permite adaptar princípios gerais a situações específicas."
+                ],
+                sinonimos: ["sofisma", "casuística", "argúcia enganosa", "especiosidade"],
+                etimologia: "Do latim casus, 'caso, acontecimento', com o sufixo -ismo."
+            },
+            {
+                palavra: "Petricor",
+                pronuncia: "pe-tri-cor",
+                classe: "substantivo masculino",
+                definicao: "Aroma característico que exala da terra após a chuva; cheiro agradável produzido quando a chuva cai sobre solo seco.",
+                exemplos: [
+                    "O petricor após a tempestade tropical trazia memórias de sua infância no campo.",
+                    "Cientistas descobriram que o petricor é causado por óleos liberados pelas plantas."
+                ],
+                sinonimos: ["cheiro de chuva", "aroma pluvial"],
+                etimologia: "Do grego petra, 'pedra' + ichor, 'sangue dos deuses', cunhado por cientistas em 1964."
+            },
+            {
+                palavra: "Morigeração",
+                pronuncia: "mo-ri-ge-ra-ção",
+                classe: "substantivo feminino",
+                definicao: "Moderação nos costumes; comportamento regrado e virtuoso; parcimônia e decência no proceder.",
+                exemplos: [
+                    "A morigeração de seus hábitos era admirada por todos na comunidade.",
+                    "Pregava a morigeração como caminho para a felicidade duradoura."
+                ],
+                sinonimos: ["moderação", "comedimento", "temperança", "parcimônia", "sobriedade"],
+                etimologia: "Do latim morigeratio, de morigerari, 'conformar-se aos costumes', de mos, 'costume' + gerere, 'portar-se'."
+            },
+            {
+                palavra: "Falibilidade",
+                pronuncia: "fa-li-bi-li-da-de",
+                classe: "substantivo feminino",
+                definicao: "Qualidade ou condição do que é falível; capacidade de errar ou enganar-se; suscetibilidade ao erro.",
+                exemplos: [
+                    "A falibilidade humana deve nos tornar mais humildes em nossos julgamentos.",
+                    "O método científico reconhece sua própria falibilidade através da revisão por pares."
+                ],
+                sinonimos: ["capacidade de errar", "imperfeição", "vulnerabilidade ao erro"],
+                etimologia: "Do latim fallibilis, 'que pode enganar', de fallere, 'enganar, falhar'."
+            },
+            {
+                palavra: "Vicissitude",
+                pronuncia: "vi-cis-si-tu-de",
+                classe: "substantivo feminino",
+                definicao: "Sucessão de acontecimentos alternados; mudança irregular nas coisas; alternância entre momentos favoráveis e desfavoráveis.",
+                exemplos: [
+                    "As vicissitudes da vida o ensinaram a valorizar os momentos de paz.",
+                    "Enfrentou com coragem todas as vicissitudes de sua longa carreira política."
+                ],
+                sinonimos: ["mudança", "alternância", "flutuação", "variação", "peripécia"],
+                etimologia: "Do latim vicissitudo, de vicis, 'vez, mudança'."
+            },
+            {
+                palavra: "Deontologia",
+                pronuncia: "de-on-to-lo-gi-a",
+                classe: "substantivo feminino",
+                definicao: "Estudo dos deveres e princípios éticos que regem uma profissão; teoria ou ciência do dever moral.",
+                exemplos: [
+                    "A deontologia médica estabelece princípios fundamentais para a prática profissional.",
+                    "Cursou uma disciplina de deontologia jornalística focada em ética profissional."
+                ],
+                sinonimos: ["ética profissional", "teoria do dever", "moral profissional"],
+                etimologia: "Do grego déon, 'dever, necessidade' + lógos, 'estudo, tratado'."
+            },
+            {
+                palavra: "Teleologia",
+                pronuncia: "te-le-o-lo-gi-a",
+                classe: "substantivo feminino",
+                definicao: "Estudo filosófico das causas finais; doutrina que explica os fenômenos pelas finalidades ou objetivos que devem atingir.",
+                exemplos: [
+                    "A teleologia aristotélica busca compreender o propósito intrínseco das coisas.",
+                    "Sua argumentação baseava-se numa teleologia que tudo justificava pelo fim último."
+                ],
+                sinonimos: ["finalismo", "doutrina das causas finais"],
+                etimologia: "Do grego télos, 'fim, objetivo' + lógos, 'estudo'."
+            },
+            {
+                palavra: "Pusilânime",
+                pronuncia: "pu-si-lâ-ni-me",
+                classe: "adjetivo",
+                definicao: "Que tem pouca força de ânimo; medroso, covarde; que se desanima facilmente diante das dificuldades.",
+                exemplos: [
+                    "Sua atitude pusilânime diante do desafio decepcionou a equipe.",
+                    "Não seja pusilânime, enfrente suas responsabilidades com coragem."
+                ],
+                sinonimos: ["covarde", "medroso", "tímido", "fraco", "poltrão"],
+                etimologia: "Do latim pusillanimis, de pusillus, 'pequeno' + animus, 'ânimo, alma'."
+            },
+            {
+                palavra: "Quiasmo",
+                pronuncia: "qui-as-mo",
+                classe: "substantivo masculino",
+                definicao: "Figura de linguagem que consiste na inversão de termos de uma oração em outra subsequente, formando uma estrutura cruzada.",
+                exemplos: [
+                    "O quiasmo 'Nem tudo que reluz é ouro, nem todo ouro reluz' inverte os termos.",
+                    "Kennedy usou um quiasmo famoso: 'Não pergunte o que seu país pode fazer por você, mas o que você pode fazer por seu país'."
+                ],
+                sinonimos: ["inversão sintática", "construção cruzada"],
+                etimologia: "Do grego khiasmós, 'disposição em forma de X (chi)', de khiázein, 'marcar com um chi'."
+            },
+            {
+                palavra: "Heurística",
+                pronuncia: "heu-rís-ti-ca",
+                classe: "substantivo feminino",
+                definicao: "Arte ou ciência da descoberta; método de investigação baseado na aproximação progressiva de um problema; processo de resolver problemas por tentativa e erro.",
+                exemplos: [
+                    "A heurística computacional permite encontrar soluções aproximadas para problemas complexos.",
+                    "Usou uma abordagem heurística para desenvolver sua teoria inovadora."
+                ],
+                sinonimos: ["método de descoberta", "processo investigativo"],
+                etimologia: "Do grego heurískein, 'encontrar, descobrir'."
+            },
+            {
+                palavra: "Epítome",
+                pronuncia: "e-pí-to-me",
+                classe: "substantivo masculino/feminino",
+                definicao: "Resumo ou síntese de uma obra; representação perfeita ou exemplo típico de algo; personificação de uma qualidade.",
+                exemplos: [
+                    "Aquele documento é o epítome da burocracia governamental.",
+                    "Ela era o epítome da elegância e sofisticação."
+                ],
+                sinonimos: ["súmula", "compêndio", "síntese", "personificação", "arquétipo"],
+                etimologia: "Do grego epitomḗ, 'corte, resumo', de epitémnein, 'cortar em'."
+            }
+        ];
+
+        // Função que retorna um número baseado na data (seed)
+        function getSeedFromDate(date) {
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            return year * 10000 + month * 100 + day;
+        }
+
+        // Gerador de números pseudo-aleatórios com seed
+        function seededRandom(seed) {
+            const x = Math.sin(seed) * 10000;
+            return x - Math.floor(x);
+        }
+
+        // Função para obter a palavra do dia
+        function getPalavraDoDia(date) {
+            const seed = getSeedFromDate(date);
+            const random = seededRandom(seed);
+            const index = Math.floor(random * palavras.length);
+            return palavras[index];
+        }
+
+        // Função para exibir a palavra
+        function exibirPalavra(data) {
+            const palavra = getPalavraDoDia(data);
+            
+            // Atualiza a data
+            const opcoes = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = data.toLocaleDateString('pt-BR', opcoes);
+            
+            // Atualiza os campos
+            document.getElementById('word').textContent = palavra.palavra;
+            document.getElementById('pronunciation').textContent = '[' + palavra.pronuncia + ']';
+            document.getElementById('wordClass').textContent = palavra.classe;
+            document.getElementById('definition').textContent = palavra.definicao;
+            
+            // Exemplos
+            const examplesDiv = document.getElementById('examples');
+            examplesDiv.innerHTML = '<h3>Exemplos de uso:</h3>';
+            palavra.exemplos.forEach(exemplo => {
+                const div = document.createElement('div');
+                div.className = 'example';
+                div.textContent = '"' + exemplo + '"';
+                examplesDiv.appendChild(div);
+            });
+            
+            // Sinônimos
+            const synonymsDiv = document.getElementById('synonyms');
+            synonymsDiv.innerHTML = '<h3>Sinônimos:</h3><div class="synonym-list"></div>';
+            const synonymList = synonymsDiv.querySelector('.synonym-list');
+            palavra.sinonimos.forEach(sinonimo => {
+                const span = document.createElement('span');
+                span.className = 'synonym-tag';
+                span.textContent = sinonimo;
+                synonymList.appendChild(span);
+            });
+            
+            // Etimologia
+            document.getElementById('etymology').innerHTML = '<h3>Etimologia:</h3><p>' + palavra.etimologia + '</p>';
+        }
+
+        // Função para forçar nova palavra (apenas para teste)
+        function forceNewWord() {
+            const hoje = new Date();
+            const amanha = new Date(hoje);
+            amanha.setDate(hoje.getDate() + Math.floor(Math.random() * 365));
+            exibirPalavra(amanha);
+        }
+
+        // Inicializa com a palavra do dia atual
+        exibirPalavra(new Date());
+    </script>
+</body>
+</html>
